@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- 摄像头专注识别（src/camwatch.ts）：macOS 打开摄像头前系统会显示这句。Tauri v2 会把本文件合并进 .app 的 Info.plist -->
+  <key>NSCameraUsageDescription</key>
+  <string>番茄钟专注时，在本机识别你是否离座、低头看手机或打瞌睡。画面不保存、不上传。</string>
+</dict>
+</plist>

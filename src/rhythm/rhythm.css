@@ -1,0 +1,38 @@
+/* 节奏功能（src/rhythm/）：桌宠气泡里的四个按钮、对话窗里的复盘 / 挑一件 / 开个头卡片 */
+.bubble .b-btns { flex-wrap: wrap; }
+.rh-pbtns { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px !important; }
+.rh-pbtns button { font-size: 15px !important; padding: 4px 8px !important; }
+.wk li .wk-start { flex: none; font-size: 11px; padding: 1px 6px; border-radius: 9px; border: 1px solid currentColor; background: transparent; color: inherit; opacity: 0.6; cursor: pointer; }
+.wk li .wk-start:hover { opacity: 1; }
+.rh-card .rh-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+.rh-card .rh-row > span { font-size: .9em; color: var(--ink2, #667); margin-right: 4px; }
+.rh-card button.mini { font-size: .85em; padding: 3px 10px; border-radius: 12px; border: 1px solid var(--line, #cbd5c0); background: #fff; cursor: pointer; }
+.rh-card button.mini.on { background: var(--accent, #6b8f5e); color: #fff; border-color: var(--accent, #6b8f5e); }
+.rh-card textarea { width: 100%; box-sizing: border-box; resize: vertical; font: inherit; }
+.rh-card .rh-facts { margin: 4px 0 8px; }
+.rh-opts { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
+.rh-opt { text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line, #cbd5c0); background: #fff; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.rh-opt small { color: var(--ink2, #667); font-weight: normal; }
+.rh-opt.on { border-color: var(--accent, #6b8f5e); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #6b8f5e) 30%, transparent); }
+.rh-steps { margin: 6px 0; padding-left: 4px; list-style: none; }
+.rh-steps li { padding: 4px 6px; border-radius: 8px; }
+.rh-steps li.is-done { opacity: .5; text-decoration: line-through; }
+.rh-steps li.rh-cur { background: color-mix(in srgb, var(--accent, #6b8f5e) 14%, #fff); }
+.rh-steps li small { color: var(--ink2, #667); }
+.todo-list .td-acts button[data-act="rh-start-todo"] { margin-left: 4px; }
+/* 开个头：改步骤（2026-12-06） */
+.rh-edit { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rh-edit .rh-ei { padding: 6px; border: 1px solid var(--line, #cbd5c0); border-radius: 10px; background: #fff; }
+.rh-edit .rh-ei.is-done { opacity: .6; }
+.rh-edit .rh-er { display: flex; align-items: center; gap: 4px; }
+.rh-edit .rh-en { flex: none; width: 18px; text-align: center; font-weight: 700; color: var(--ink2, #667); }
+.rh-edit .rh-et { flex: 1; min-width: 0; font: inherit; padding: 3px 6px; }
+.rh-edit .rh-em { flex: none; width: 48px; font: inherit; padding: 3px 4px; }
+.rh-edit .rh-ed { display: block; width: calc(100% - 22px); margin: 4px 0 0 22px; box-sizing: border-box; font-size: .88em; padding: 3px 6px; color: var(--ink2, #556); }
+.rh-edit button.mini { padding: 2px 7px; }
+.rh-edit button.mini:disabled { opacity: .35; cursor: default; }
+.rh-card .pp-chat { margin: 8px 0 4px; padding: 10px; border: 1.5px solid #e3d6c3; border-radius: 12px; background: #fffdf8; }
+.rh-card .pp-chat label { display: flex !important; flex-direction: row !important; align-items: center; gap: 4px; margin: 0; font-weight: normal; color: inherit; }
+.rh-card .pp-chat .pp-custom input { width: 56px !important; flex: none; margin: 0; }
+.rh-card .pp-chat .pp-rem input { width: auto !important; margin: 0; }
+.rh-card .pp-chat .pp-go { font-size: 15px; padding: 8px 0 !important; }

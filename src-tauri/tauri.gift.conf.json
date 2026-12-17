@@ -1,0 +1,16 @@
+{
+  "productName": "桌宠小伙伴",
+  "mainBinaryName": "desk-buddy",
+  "identifier": "com.deskbuddy.pet",
+  "bundle": {
+    "publisher": "桌宠小伙伴",
+    "shortDescription": "桌宠小伙伴",
+    "targets": [
+      "nsis",
+      "dmg"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>cam smoke</title>
+<!-- 摄像头专注识别自检页（ci/cam-smoke.mjs 用；不进安装包，vite build 只打 index.html） -->
+<script type="module">
+  import * as C from '/src/camwatch.ts';
+  window.__cam = C;
+  window.__mp = await import('@mediapipe/tasks-vision');
+  window.__store = await import('/src/store.ts');
+  window.__plat = await import('/src/platform.ts');
+  await window.__plat.initPlatform();
+  await window.__store.loadStore();
+  window.__camstats = await import('/src/camstats.ts');
+  window.__ready = true;
+</script>

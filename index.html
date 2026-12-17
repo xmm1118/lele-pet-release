@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>乐乐桌宠</title>
+    <!-- 桌宠/分身/伙伴是透明窗口：脚本加载前就先透明，不然刚建窗那一下会露出纸色底（Mac 上像个框） -->
+    <script>
+      (function () { var w = new URLSearchParams(location.search).get('w'); if (w === 'pet' || w === 'clone') document.documentElement.className += ' transparent'; })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

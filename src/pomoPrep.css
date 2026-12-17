@@ -1,0 +1,44 @@
+/* 番茄钟「准备」画面（src/pomoPrep.ts，2026-12-03） */
+.pp { color: #4a4036; }
+.pp-h { display: flex; align-items: center; justify-content: space-between; font-weight: 700; margin-bottom: 6px; }
+.pp-x { border: none !important; background: transparent !important; padding: 0 4px !important; font-size: 14px; cursor: pointer; }
+.pp-opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.pp-opt { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 2px !important; border: 1.5px solid #e3d6c3; background: #fffdf8; border-radius: 10px; cursor: pointer; color: inherit; }
+.pp-opt b { font-size: 16px; line-height: 1.1; }
+.pp-opt small { font-size: 10.5px; opacity: .7; white-space: nowrap; }
+.pp-opt.on { border-color: var(--accent, #e67e5b); background: color-mix(in srgb, var(--accent, #e67e5b) 14%, #fff); }
+.pp-custom { display: flex; gap: 8px; margin-top: 6px; font-size: 13px; flex-wrap: wrap; }
+.pp-custom[hidden] { display: none; }
+.pp-custom input { width: 52px; font-size: 13px; padding: 2px 4px; border: 1.5px solid #e3d6c3; border-radius: 7px; }
+.pp-rem { display: flex; align-items: center; gap: 5px; margin-top: 7px; font-size: 12.5px; opacity: .85; cursor: pointer; }
+.pp-go { display: block; width: 100%; margin-top: 7px; padding: 6px 0 !important; border: none; border-radius: 11px; background: var(--accent, #e67e5b); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
+/* 计时屏上的大号 */
+.pp-big { width: min(460px, 86vw); background: #fffdf6; border-radius: 20px; padding: 18px 20px; box-shadow: 0 10px 40px rgba(0, 0, 0, .25); font-size: 16px; text-align: left; }
+.pp-big .pp-h { font-size: 19px; margin-bottom: 12px; }
+.pp-big .pp-opts { gap: 10px; }
+.pp-big .pp-opt { padding: 12px 4px !important; border-radius: 14px; }
+.pp-big .pp-opt b { font-size: 26px; }
+.pp-big .pp-opt small { font-size: 13px; }
+.pp-big .pp-custom { font-size: 15px; margin-top: 12px; gap: 16px; }
+.pp-big .pp-custom input { width: 70px; font-size: 16px; padding: 4px 6px; }
+.pp-big .pp-rem { font-size: 14.5px; margin-top: 12px; }
+.pp-big .pp-go { font-size: 18px; padding: 12px 0 !important; margin-top: 14px; border-radius: 14px; }
+.pp-big .pp-x { font-size: 18px; }
+/* 这一轮做什么（2026-12-09）：选项多时列表自己滚，标题和开始按钮一直看得见 */
+.pp-task { margin: 2px 0 8px; }
+.pp-tl { font-size: 12.5px; opacity: .75; margin-bottom: 4px; }
+.pp-tlist { max-height: 168px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; padding-right: 2px; }
+.pp-ti { display: flex; align-items: flex-start; gap: 6px; padding: 4px 7px; border: 1.5px solid #e9dfcf; border-radius: 9px; background: #fffdf8; cursor: pointer; font-size: 13px; line-height: 1.35; }
+.pp-ti input { margin: 2px 0 0; flex: none; accent-color: var(--accent, #e67e5b); }
+.pp-ti span { min-width: 0; overflow-wrap: anywhere; }
+.pp-ti i { opacity: .65; font-style: normal; }
+.pp-ti.on { border-color: var(--accent, #e67e5b); background: color-mix(in srgb, var(--accent, #e67e5b) 12%, #fff); }
+.pp-star { display: inline-block; font-size: 10.5px; font-weight: 700; color: #fff; background: var(--accent, #e67e5b); border-radius: 6px; padding: 0 5px; margin-right: 5px; vertical-align: 1px; }
+.pp-add { margin-top: 5px; border: 1.5px dashed #d9c9b2 !important; background: transparent !important; border-radius: 9px; padding: 3px 10px !important; font-size: 12.5px; cursor: pointer; color: inherit; }
+.pp-add[hidden], .pp-addrow[hidden] { display: none; }
+.pp-addrow { display: flex; gap: 5px; margin-top: 5px; }
+.pp-addrow input { flex: 1; min-width: 0; font-size: 13px; padding: 4px 7px; border: 1.5px solid #e3d6c3; border-radius: 8px; }
+.pp-addrow button { border: none; border-radius: 8px; padding: 3px 10px; background: var(--accent, #e67e5b); color: #fff; font-weight: 700; cursor: pointer; }
+.pp-big .pp-tlist { max-height: 34vh; }
+.pp-big .pp-ti { font-size: 15px; padding: 7px 10px; }
+.pp-big .pp-tl { font-size: 14px; }

@@ -1,0 +1,29 @@
+{
+  "name": "lele-pet",
+  "version": "0.1.0",
+  "description": "",
+  "scripts": {
+    "predev": "node ci/mediapipe-wasm.mjs",
+    "dev": "vite",
+    "prebuild": "node ci/mediapipe-wasm.mjs",
+    "build": "vite build",
+    "typecheck": "tsc",
+    "tauri": "tauri"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@tauri-apps/cli": "2.10.1",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.2.3",
+    "@tauri-apps/api": "2.10.1",
+    "@tauri-apps/plugin-autostart": "2.5.1",
+    "@tauri-apps/plugin-http": "2.5.4"
+  },
+  "private": true,
+  "type": "module"
+}

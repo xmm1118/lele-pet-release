@@ -1,0 +1,58 @@
+[package]
+name = "lele-pet"
+version = "0.1.0"
+description = "乐乐桌宠"
+edition = "2021"
+
+[lib]
+name = "lele_pet_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# 版本跟 ayangweb/BongoCat v1.1.0（Tauri v2，Windows NSIS 已发布验证）的 Cargo.lock 对齐：
+# tauri 2.10.3 / tauri-plugin-autostart 2.5.1 / tauri-plugin-single-instance 2.4.1 / rdev(kunkunsh fork)
+tauri = { version = "2.10", features = ["tray-icon", "image-png", "macos-private-api"] }
+tauri-plugin-autostart = "2.5"
+tauri-plugin-single-instance = "2.4"
+# 语音识别 / 朗读 / 生图请求（不受网页跨域限制）
+tauri-plugin-http = "=2.5.4"
+# 派活：等你审批时弹系统通知（src/agent.rs）
+tauri-plugin-notification = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+# 全局键盘/鼠标监听：与 BongoCat 相同的 rdev 分支（我们只数按键次数，不读按键内容）
+rdev = { git = "https://github.com/kunkunsh/rdev" }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+  "Win32_Foundation",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_Graphics_Gdi",
+  "Win32_Graphics_Dwm",
+  "Win32_UI_Shell",
+  "Win32_System_LibraryLoader",
+  "Win32_System_Threading",
+  "Win32_System_SystemInformation",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_System_Registry",
+  # 桌面壁纸（src/wall.rs）：电池省电模式时暂停视频壁纸
+  "Win32_System_Power",
+] }
+# 电脑通知（src/notify.rs）：只读系统通知库 wpndatabase.db；bundled = 自带 SQLite，不依赖系统库
+rusqlite = { version = "0.32", features = ["bundled"] }
+# 派活给 TRAE 宝：备份/写入/恢复剪贴板（只文字）
+arboard = { version = "3", default-features = false }
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+opt-level = "s"
+lto = false
+codegen-units = 8
+strip = true
+panic = "abort"

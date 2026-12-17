@@ -1,0 +1,72 @@
+name: 打包礼物版（Windows + Mac）
+# 这个分支的源码已经是整理好的礼物版（只含 gift.json 里的角色、个人配置为空），不再跑 gift-prepare。
+on:
+  workflow_dispatch:
+  push:
+    branches: [gift-src]
+permissions:
+  contents: write
+concurrency:
+  group: gift-build
+  cancel-in-progress: true
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            args: --bundles nsis
+            name: windows
+          - os: macos-latest
+            args: --target universal-apple-darwin --bundles dmg
+            name: mac
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: 礼物版开关
+        shell: bash
+        run: |
+          echo "LELE_GIFT_CHARS=$(node -e "console.log(require('./gift.json').chars.join(','))")" >> $GITHUB_ENV
+          echo "LELE_GIFT=1" >> $GITHUB_ENV
+      - run: npx tauri build --config src-tauri/tauri.gift.conf.json ${{ matrix.args }}
+      - name: 隐私检查（有个人信息就失败）
+        run: node ci/gift-scan.mjs dist
+      - name: 收集安装包
+        shell: bash
+        run: |
+          mkdir -p pub
+          find src-tauri/target -path '*/bundle/*' \( -name '*.exe' -o -name '*.dmg' \) -exec cp {} pub/ \;
+          ls -la pub
+          test -n "$(ls pub)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gift-${{ matrix.name }}
+          path: pub/*
+          retention-days: 30
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: pub
+          merge-multiple: true
+      - name: 推到 dist-gift 分支（只动这个分支）
+        run: |
+          cd pub
+          ls -la
+          git init -q -b dist-gift
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "gift ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" dist-gift

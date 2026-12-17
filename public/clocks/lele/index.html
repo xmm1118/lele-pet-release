@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>乐乐的番茄钟</title>
+<!--
+  乐乐的番茄钟（桌宠计时屏用）。?embed=clock&theme=study|stars|farm
+  study  Q 版·乐乐的书房：专注前 1/3 看书，中间写字，最后喝咖啡
+  stars  Q 版·夜空攒星：窗外从黄昏变成深夜，每专注 5 分钟亮一颗星，窗台小苗跟着长，一轮结束放烟花
+  farm   像素·番茄田：乐乐在田里来回浇水，每 5 分钟一颗番茄从芽长到红，休息时收进竹筐
+  和工作台时钟同一套消息：完成一轮 postMessage {type:'amph:round-done', round}；提前结束时已完成 ≥80% 也算一轮。
+-->
+<style>
+  :root { --ink: #2f3a2c; --accent: #6aa35a; --paper: rgba(255, 252, 240, 0.92); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1c1a24; font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif; color: var(--ink); }
+  body[data-theme="farm"] { font-family: "Microsoft YaHei UI", monospace; }
+  .wrap { position: absolute; inset: 0; display: flex; flex-direction: column; }
+  .stage-box { flex: 1; position: relative; display: grid; place-items: center; min-height: 0; }
+  .stage { position: relative; aspect-ratio: 3 / 2; width: min(100%, calc((100vh - 64px) * 1.5)); overflow: hidden; container-type: inline-size; }
+  .stage > * { position: absolute; }
+  .bg { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  body[data-theme="farm"] .bg, body[data-theme="farm"] .px { image-rendering: pixelated; }
+  .sky { left: 56.5%; width: 29.5%; top: 0; height: 61.5%; transition: background 2s; }
+  .star { font-size: 2.6cqw; line-height: 1; color: #fff3b0; text-shadow: 0 0 0.8cqw #ffe27a, 0 0 1.6cqw rgba(255,226,122,.6); animation: tw 2.4s ease-in-out infinite; transform: scale(0); }
+  .star.on { transform: scale(1); transition: transform 0.8s cubic-bezier(.3,1.8,.5,1); }
+  @keyframes tw { 50% { opacity: 0.55; } }
+  .lele { left: 50%; bottom: 24.6%; height: 45%; transform: translateX(-50%); transition: opacity 0.8s; transform-origin: 50% 100%; }
+  .lele.breath { animation: breath 3.6s ease-in-out infinite; }
+  @keyframes breath { 50% { transform: translateX(-50%) scaleY(1.015); } }
+  .day { transition: opacity 3s; }
+  .chips { right: 1.6cqw; bottom: 1.6cqw; display: flex; gap: 0.6cqw; }
+  .chips button { border: 0; border-radius: 99px; padding: 0.6cqw 1.3cqw; font: inherit; font-size: 1.6cqw; background: rgba(255,252,240,.85); color: #3b3550; cursor: pointer; }
+  .chips button.on { background: #8f7cd6; color: #fff; }
+  .sprout { left: 59.6%; bottom: 43.5%; width: 5cqw; height: 7.5cqw; }
+  .steam { left: 0; top: 0; }
+  .hud { left: 1.6cqw; top: 1.6cqw; background: var(--paper); border-radius: 1.4cqw; padding: 1cqw 1.8cqw; box-shadow: 0 0.4cqw 1.6cqw rgba(0,0,0,.15); }
+  .hud b { font-size: 6.2cqw; line-height: 1; font-variant-numeric: tabular-nums; display: block; letter-spacing: 0.02em; }
+  .hud span { font-size: 1.7cqw; opacity: 0.8; }
+  body[data-theme="farm"] .hud { border-radius: 0; border: 0.4cqw solid #5b3a24; background: #fff6d8; box-shadow: 0.5cqw 0.5cqw 0 #5b3a24; }
+  .say { left: 50%; bottom: 72%; transform: translateX(-50%); background: var(--paper); padding: 0.7cqw 1.4cqw; border-radius: 1.2cqw; font-size: 1.8cqw; white-space: nowrap; opacity: 0; transition: opacity .5s; }
+  .say.on { opacity: 1; }
+  .plant { width: 10cqw; height: 15cqw; transform: translateX(-50%); }
+  .px-lele { height: 17%; bottom: 44%; transform: translateX(-50%); transition: left 2.4s linear; image-rendering: pixelated; }
+  .px-lele.flip { transform: translateX(-50%) scaleX(-1); }
+  .px-lele.hop { animation: hop 0.5s steps(2) infinite; }
+  @keyframes hop { 50% { margin-bottom: 0.6cqw; } }
+  .drop { width: 0.6cqw; height: 0.9cqw; background: #6fc3ff; }
+  .basket { left: 6.5%; bottom: 3%; font-size: 2.2cqw; font-weight: 700; color: #fff; text-shadow: 0.2cqw 0.2cqw 0 #5b3a24; }
+  .fw { width: 0.8cqw; height: 0.8cqw; border-radius: 50%; }
+  .bar { flex: none; height: 64px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: #fffaf0; border-top: 1px solid rgba(0,0,0,.08); font-size: 17px; }
+  body[data-theme="study"] .bar { background: #2a2740; color: #f3eee0; }
+  body[data-theme="farm"] .bar { background: #fff1c9; border-top: 4px solid #5b3a24; }
+  .seg { display: inline-flex; border-radius: 10px; overflow: hidden; border: 1px solid rgba(0,0,0,.15); }
+  .seg button { border: 0; background: transparent; padding: 8px 14px; font: inherit; color: inherit; cursor: pointer; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .seg em { font-style: normal; padding: 8px 10px; opacity: .7; }
+  .sp { flex: 1; }
+  .act { border: 1px solid rgba(0,0,0,.15); background: transparent; border-radius: 10px; padding: 8px 16px; font: inherit; color: inherit; cursor: pointer; }
+  .act.main { background: var(--accent); color: #fff; border-color: transparent; font-weight: 700; }
+  .act:disabled { opacity: .4; cursor: default; }
+  body[data-theme="study"] { --accent: #8f7cd6; }
+  body[data-theme="farm"] { --accent: #d9533c; }
+  body[data-theme="farm"] .seg, body[data-theme="farm"] .act { border-radius: 0; border: 3px solid #5b3a24; }
+</style>
+</head>
+<body data-theme="study">
+<div class="wrap">
+  <div class="stage-box"><div class="stage" id="stage"></div></div>
+  <div class="bar">
+    <span class="seg" id="focusSeg"><button data-m="15">15 分</button><button data-m="25">25 分</button><button data-m="45">45 分</button></span>
+    <span class="seg" id="breakSeg"><em>休息</em><button data-b="5">5 分</button><button data-b="10">10 分</button></span>
+    <span class="sp"></span>
+    <button class="act" id="reset">重来</button>
+    <button class="act" id="end">结束</button>
+    <button class="act main" id="go">开始专注</button>
+  </div>
+</div>
+<script>
+(function () {
+  var Q = new URLSearchParams(location.search);
+  var THEMES = ['study', 'farm'];
+  var theme = Q.get('theme') === 'farm' ? 'farm' : 'study';
+  document.body.dataset.theme = theme;
+  var EMBEDDED = window.parent !== window;
+  function post(type, extra) { if (!EMBEDDED) return; var m = { type: type }; for (var k in extra || {}) m[k] = extra[k]; try { window.parent.postMessage(m, '*'); } catch (_) {} }
+  var LS = 'lele-clock-' + theme;
+  var st = JSON.parse(localStorage.getItem(LS) || '{}');
+  st.focus = st.focus || 25; st.brk = st.brk || 5; st.rounds = st.rounds || 0; st.day = st.day || '';
+  var today = new Date().toDateString();
+  if (st.day !== today) { st.day = today; st.rounds = 0; st.harvest = 0; }
+  st.harvest = st.harvest || 0;
+  function save() { localStorage.setItem(LS, JSON.stringify(st)); }
+  var phase = 'idle', endsAt = 0, total = 0, paused = false, left = st.focus * 60;
+  var stage = document.getElementById('stage');
+  var A = 'assets/';
+  var el = {};
+  function mk(tag, cls, parent, attrs) { var e = document.createElement(tag); if (cls) e.className = cls; (parent || stage).appendChild(e); for (var k in attrs || {}) e.setAttribute(k, attrs[k]); return e; }
+
+  /* ───────── 场景 ───────── */
+  if (theme === 'study') {
+    el.sky = mk('div', 'sky');
+    el.stars = [];
+    var pos = [[.62,.05],[.77,.25],[.65,.28],[.80,.07],[.61,.45],[.76,.46],[.67,.20],[.82,.33],[.74,.04],[.66,.50],[.79,.52],[.62,.33]];
+    pos.forEach(function (p) { var s = mk('div', 'star'); s.textContent = '✦'; s.style.left = (p[0] * 100) + '%'; s.style.top = (p[1] * 100) + '%'; s.style.animationDelay = (Math.random() * 2) + 's'; el.stars.push(s); });
+    mk('img', 'bg', null, { src: A + 'qn_bg.webp', alt: '' });
+    el.day = mk('img', 'bg day', null, { src: A + 'q_bg.webp', alt: '' });
+    el.sprout = mk('div', 'sprout');
+    el.lele = mk('img', 'lele breath', null, { src: A + 'q_lele0.webp', alt: '乐乐' });
+    el.chips = mk('div', 'chips');
+    [['read', '📖 看书'], ['type', '⌨ 打字'], ['write', '✍ 写字'], ['random', '🎲 随机']].forEach(function (c) { var b = mk('button', '', el.chips); b.dataset.pose = c[0]; b.textContent = c[1]; b.onclick = function () { st.pose = c[0]; save(); curPose = c[0] === 'random' ? pickRandom() : c[0]; poseUntil = Date.now() + 4 * 60000; coffeeUntil = 0; paint(); }; });
+  } else {
+    mk('img', 'bg', null, { src: A + 'pxf_bg.webp', alt: '' });
+    el.plants = [];
+    [.113, .257, .413, .576, .745, .895].forEach(function (x) { var p = mk('canvas', 'plant px', null, { width: 16, height: 24 }); p.style.left = (x * 100) + '%'; p.style.bottom = '15%'; el.plants.push(p); });
+    el.lele = mk('img', 'px-lele', null, { src: A + 'px_lele.webp', alt: '乐乐' });
+    el.lele.style.left = '50%';
+    el.basket = mk('div', 'basket');
+  }
+  el.say = mk('div', 'say');
+  var hud = mk('div', 'hud');
+  el.time = mk('b', '', hud); el.sub = mk('span', '', hud);
+
+  function say(t, ms) { el.say.textContent = t; el.say.classList.add('on'); clearTimeout(say._t); say._t = setTimeout(function () { el.say.classList.remove('on'); }, ms || 3500); }
+
+  /* 像素番茄：0 空土 → 1 芽 → 2 苗 → 3 开花 → 4 青果 → 5 红番茄 */
+  function drawPlant(cv, stage5) {
+    var g = cv.getContext('2d'); g.clearRect(0, 0, 16, 24);
+    if (stage5 <= 0) return;
+    function px(x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+    var G = '#3f9a3a', D = '#2a6b2a';
+    if (stage5 === 1) { px(7, 20, 2, 4, G); px(5, 19, 2, 2, G); px(9, 18, 2, 2, G); return; }
+    var top = stage5 === 2 ? 14 : 6;
+    px(7, top, 2, 24 - top, D);
+    for (var y = top + 2; y < 22; y += 4) { px(3, y, 4, 2, G); px(9, y + 2, 4, 2, G); }
+    px(5, top - 1, 6, 2, G);
+    if (stage5 === 3) { px(4, top + 4, 2, 2, '#ffd23f'); px(11, top + 7, 2, 2, '#ffd23f'); }
+    if (stage5 >= 4) { var c = stage5 === 4 ? '#8bc34a' : '#e5432f', h = stage5 === 4 ? '#b5e07a' : '#ff8a70'; [[3, top + 6], [10, top + 9], [5, top + 12]].forEach(function (p) { px(p[0], p[1], 4, 4, c); px(p[0] + 1, p[1], 1, 1, h); }); }
+  }
+  function drawSprout(f) { // 星星夜：窗台小花盆里的苗，f=0..1
+    var h = Math.round(f * 100);
+    el.sprout.innerHTML = '<svg viewBox="0 0 40 60" width="100%" height="100%"><path d="M20 60 C20 ' + (60 - h * 0.45) + ' 20 ' + (60 - h * 0.5) + ' 20 ' + (60 - h * 0.5) + '" stroke="#5c9a48" stroke-width="3" fill="none"/>' +
+      (f > 0.2 ? '<ellipse cx="' + (14) + '" cy="' + (60 - h * 0.35) + '" rx="' + (3 + f * 5) + '" ry="' + (2 + f * 2.5) + '" fill="#7cbf5d" transform="rotate(-25 14 ' + (60 - h * 0.35) + ')"/>' : '') +
+      (f > 0.45 ? '<ellipse cx="26" cy="' + (60 - h * 0.45) + '" rx="' + (3 + f * 5) + '" ry="' + (2 + f * 2.5) + '" fill="#8fd16b" transform="rotate(25 26 ' + (60 - h * 0.45) + ')"/>' : '') +
+      (f >= 0.999 ? '<circle cx="20" cy="' + (58 - h * 0.5) + '" r="4" fill="#ffd1dc"/><circle cx="20" cy="' + (58 - h * 0.5) + '" r="1.6" fill="#ffb300"/>' : '') + '</svg>';
+  }
+  function skyColor(f) { // 黄昏 → 深夜
+    var a = [[255, 190, 150], [150, 120, 190], [40, 45, 95], [14, 18, 45]];
+    var i = Math.min(2, Math.floor(f * 3)), t = f * 3 - i;
+    function mix(p, q) { return 'rgb(' + p.map(function (v, k) { return Math.round(v + (q[k] - v) * t); }).join(',') + ')'; }
+    var top = mix(a[Math.min(3, i + 1)], a[Math.min(3, i + 2)]), bot = mix(a[i], a[i + 1]);
+    return 'linear-gradient(to bottom,' + top + ',' + bot + ')';
+  }
+  function fireworks() {
+    var cols = ['#ffd23f', '#ff7aa2', '#8fd3ff', '#b6f28c', '#fff'];
+    for (var b = 0; b < 3; b++) (function (b) {
+      setTimeout(function () {
+        var cx = 60 + Math.random() * 24, cy = 10 + Math.random() * 30;
+        for (var i = 0; i < 22; i++) {
+          var d = mk('div', 'fw'); d.style.left = cx + '%'; d.style.top = cy + '%'; d.style.background = cols[i % cols.length];
+          var ang = i / 22 * Math.PI * 2, r = 6 + Math.random() * 5;
+          d.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(' + Math.cos(ang) * r + 'cqw,' + Math.sin(ang) * r + 'cqw)', opacity: 0 }], { duration: 1400, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = function () { this.effect.target.remove(); };
+        }
+      }, b * 600);
+    })(b);
+  }
+
+  /* ───────── 计时 ───────── */
+  var $ = function (id) { return document.getElementById(id); };
+  function fmt(s) { s = Math.max(0, Math.ceil(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+  function progress() { return phase === 'focus' ? Math.min(1, 1 - left / total) : 0; }
+  var lastBeat = -1, farmPos = 0.5, lastFarmMove = 0;
+  st.pose = st.pose || 'random';
+  var POSES = ['read', 'type', 'write'];
+  function pickRandom() { var o = POSES.filter(function (p) { return p !== curPose; }); return o[Math.floor(Math.random() * o.length)]; }
+  var curPose = st.pose === 'random' ? 'read' : st.pose, poseUntil = 0, coffeeUntil = 0, coffeeAt = [], coffeeDone = [];
+  function paint() {
+    var f = progress();
+    el.time.textContent = fmt(left);
+    var name = theme === 'study' ? '乐乐的自习室' : '番茄田';
+    el.sub.textContent = phase === 'focus' ? '专注中 · ' + name + ' · 今天已完成 ' + st.rounds + ' 轮' : phase === 'break' ? '休息中 · 伸个懒腰' : name + ' · 今天已完成 ' + st.rounds + ' 轮';
+    var mins = phase === 'focus' ? (total - left) / 60 : 0;
+    if (theme === 'study') {
+      var nf = phase === 'focus' ? f : phase === 'break' ? 1 : 0;
+      el.sky.style.background = skyColor(nf);
+      el.day.style.opacity = String(0.7 * (1 - nf));
+      var n = phase === 'idle' ? 0 : phase === 'break' ? el.stars.length : Math.min(el.stars.length, Math.floor(mins / 5));
+      el.stars.forEach(function (s, i) { s.classList.toggle('on', i < n); });
+      drawSprout(phase === 'break' ? 1 : nf);
+      var now2 = Date.now();
+      // 姿势：点选的固定；随机的每 3–5 分钟换一次；每轮在两个时间点喝一口咖啡
+      if (phase === 'focus') {
+        if (st.pose === 'random' && now2 > poseUntil) { curPose = pickRandom(); poseUntil = now2 + (3 + Math.random() * 2) * 60000; }
+        if (st.pose !== 'random') curPose = st.pose;
+        coffeeAt.forEach(function (c, i) { if (!coffeeDone[i] && f >= c) { coffeeDone[i] = 1; coffeeUntil = now2 + 25000; say('喝口咖啡 ☕'); } });
+      }
+      var show = phase === 'break' || now2 < coffeeUntil ? 'coffee' : phase === 'idle' ? (st.pose === 'random' ? 'read' : st.pose) : curPose;
+      var frame = show === 'read' ? 'q_lele0' : show === 'write' ? 'q_lele1' : show === 'coffee' ? 'q_lele2' : 'q_type' + [0, 1, 0, 2][Math.floor(now2 / 220) % 4];
+      var srcQ = A + frame + '.webp';
+      if (el.lele.getAttribute('src') !== srcQ) el.lele.src = srcQ;
+      el.lele.classList.toggle('breath', show !== 'type');
+      [].forEach.call(el.chips.children, function (b) { b.classList.toggle('on', b.dataset.pose === st.pose); });
+      var beat = Math.floor(mins / 5);
+      if (phase === 'focus' && beat !== lastBeat && beat > 0) { lastBeat = beat; say('又亮了一颗星 ✨'); }
+    } else {
+      var per = 5, plots = el.plants.length;
+      var full = phase === 'focus' ? Math.floor(mins / per) : phase === 'break' ? Math.min(plots, Math.ceil(total / 60 / per)) : 0;
+      var cur = phase === 'focus' ? (mins % per) / per : 0;
+      el.plants.forEach(function (p, i) {
+        var s = phase === 'idle' ? 0 : i < full ? 5 : i === full && phase === 'focus' ? 1 + Math.floor(cur * 4) : 0;
+        if (p._s !== s) { p._s = s; drawPlant(p, s); }
+      });
+      // 乐乐走到正在长的那一垄去浇水
+      var target = phase === 'focus' ? Math.min(plots - 1, full) : phase === 'break' ? -1 : 2;
+      var xs = [.113, .257, .413, .576, .745, .895];
+      var tx = target < 0 ? .06 : xs[target];
+      var now = Date.now();
+      if (Math.abs(farmPos - tx) > 0.01 && now - lastFarmMove > 2600) {
+        el.lele.classList.toggle('flip', tx < farmPos); el.lele.classList.add('hop');
+        el.lele.style.left = (tx * 100) + '%'; farmPos = tx; lastFarmMove = now;
+        setTimeout(function () { el.lele.classList.remove('hop'); }, 2400);
+      }
+      el.basket.textContent = st.harvest ? '🍅×' + st.harvest : '';
+      var beat2 = Math.floor(mins / per);
+      if (phase === 'focus' && beat2 !== lastBeat && mins > 0.05) { lastBeat = beat2; if (beat2 > 0) say('又一颗番茄红啦！'); else say('浇水浇水～'); }
+    }
+    $('go').textContent = phase === 'idle' ? '开始专注' : paused ? '继续' : '暂停';
+    $('end').disabled = phase === 'idle'; $('reset').disabled = phase === 'idle';
+    [].forEach.call(document.querySelectorAll('#focusSeg button'), function (b) { b.classList.toggle('on', +b.dataset.m === st.focus); b.disabled = phase !== 'idle'; });
+    [].forEach.call(document.querySelectorAll('#breakSeg button'), function (b) { b.classList.toggle('on', +b.dataset.b === st.brk); });
+  }
+  function start(kind) {
+    phase = kind; total = (kind === 'focus' ? st.focus : st.brk) * 60;
+    if (kind === 'focus') { coffeeAt = st.focus >= 25 ? [0.3 + Math.random() * 0.15, 0.65 + Math.random() * 0.15] : [0.4 + Math.random() * 0.3]; coffeeDone = []; poseUntil = 0; } left = total; endsAt = Date.now() + total * 1000; paused = false; lastBeat = -1;
+    if (kind === 'focus') say(theme === 'farm' ? '下田啦～' : '一起专注吧'); paint();
+  }
+  function finishFocus(counted) {
+    if (counted) {
+      st.rounds++; if (theme === 'farm') st.harvest += Math.max(1, Math.round((total - Math.max(0, left)) / 60 / 5)); save();
+      post('amph:round-done', { round: st.rounds }); post('amph:data-changed', {});
+      if (theme === 'study') fireworks();
+      say(theme === 'farm' ? '收番茄啦！🍅' : '完成一轮 · +5 星琼', 4500);
+      start('break');
+    } else { say('不到 80%，这一轮不算哦'); phase = 'idle'; left = st.focus * 60; paint(); }
+  }
+  function tick() {
+    if (phase !== 'idle' && !paused) {
+      left = (endsAt - Date.now()) / 1000;
+      if (left <= 0) {
+        if (phase === 'focus') finishFocus(true);
+        else { phase = 'idle'; left = st.focus * 60; post('amph:break-done', { skipped: false }); say('休息好啦，再来一轮？'); }
+      }
+    }
+    paint();
+  }
+  $('go').onclick = function () {
+    if (phase === 'idle') return start('focus');
+    if (paused) { paused = false; endsAt = Date.now() + left * 1000; } else paused = true; paint();
+  };
+  $('end').onclick = function () {
+    if (phase === 'focus') finishFocus(progress() >= 0.8);
+    else if (phase === 'break') { phase = 'idle'; left = st.focus * 60; post('amph:break-done', { skipped: true }); paint(); }
+  };
+  $('reset').onclick = function () { if (phase === 'focus') { left = total; endsAt = Date.now() + total * 1000; paused = false; lastBeat = -1; paint(); } };
+  [].forEach.call(document.querySelectorAll('#focusSeg button'), function (b) { b.onclick = function () { st.focus = +b.dataset.m; left = st.focus * 60; save(); paint(); }; });
+  [].forEach.call(document.querySelectorAll('#breakSeg button'), function (b) { b.onclick = function () { st.brk = +b.dataset.b; save(); paint(); }; });
+  /* 桌宠「准备」画面选好的时长（2026-12-03） */
+  window.__petSetDur = function (m, b) { if (phase !== 'idle') return false; if (m > 0) st.focus = Math.round(m); if (b > 0) st.brk = Math.round(b); left = st.focus * 60; save(); paint(); return true; };
+  window.__petDur = function () { return st.focus; };
+  /* 桌宠那边停止/终止了（2026-12-09）：只回到空闲，不记一轮、不发「完成一轮」、不进休息 */
+  window.__petStop = function () { phase = 'idle'; paused = false; left = st.focus * 60; paint(); return true; };
+  document.addEventListener('keydown', function (e) { if (e.code === 'Space') { e.preventDefault(); $('go').click(); } });
+  if (Q.get('demo')) { st.focus = 25; phase = 'focus'; total = 1500; left = 1500 * (1 - (+Q.get('demo'))); endsAt = Date.now() + left * 1000; }
+  setInterval(tick, 150); paint(); post('amph:ready', {});
+})();
+</script>
+</body>
+</html>

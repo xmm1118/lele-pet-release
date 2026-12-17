@@ -1,0 +1,161 @@
+/* 猫猫番茄钟（2026-12-03）：小版本的坐垫/互动 + 计时屏页面。原来的小版本样式（.cp-laptop/.cp-dream 等）还在 styles.css */
+
+/* ── 小版本：猫能点、能拖；特效层 ── */
+/* 花瓣要落在猫身上（以前在猫图下面，被身子挡住） */
+.cat-pomo .cp-petals, .cat-pomo .cp-fall { z-index: 6; pointer-events: none; }
+.cat-pomo .cp-say { z-index: 7; }
+.cat-pomo .cp-cat { pointer-events: auto; cursor: pointer; }
+.cp-fx, .cg-fx { position: absolute; inset: 0; pointer-events: none; z-index: 8; overflow: visible; }
+.cf { position: absolute; translate: -50% -50%; font-style: normal; line-height: 1; pointer-events: none; white-space: nowrap; animation: cfUp 1.5s ease-out forwards; text-shadow: 0 1px 2px rgba(255, 255, 255, .8); }
+.cf-note { color: #8a5a2a; font-weight: 700; }
+.cf-heart { color: #f06d8f; }
+.cf-fishfly { animation: cfFish 1.2s ease-in forwards; }
+@keyframes cfUp { 0% { opacity: 0; transform: translateY(6px) scale(.6); } 15% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-46px) scale(1.1); } }
+@keyframes cfFish { 0% { opacity: 1; transform: translate(-60px, -50px) rotate(-30deg) scale(1.2); } 70% { opacity: 1; transform: translate(0, 0) rotate(10deg) scale(1); } 100% { opacity: 0; transform: translate(0, 4px) scale(.3); } }
+
+.cp-fish { position: absolute; right: 6px; top: 40px; pointer-events: auto; cursor: pointer; z-index: 9; border: 1.5px solid #e9c37a; background: #fff8e6; color: #7a5520; border-radius: 12px; padding: 1px 8px; font-size: 13px; box-shadow: 0 1px 4px rgba(0, 0, 0, .15); }
+.cp-fish[hidden] { display: none; }
+.cat-pomo[data-scene="dream"] .cp-fish { right: auto; top: auto; left: 4px; bottom: 6px; }
+.cat-pomo[data-scene="cushion"] .cp-fish { top: 62px; right: 8px; }
+
+/* ── 卡通桃桃 bcat 的小版本：小坐垫 + 小花牌（不靠电脑，她 2026-12-03） ── */
+.cat-pomo[data-scene="cushion"] .cp-cat { right: 22px; bottom: 14px; }
+.cat-pomo[data-scene="cushion"] .cp-petals, .cat-pomo[data-scene="cushion"] .cp-fall { right: 22px; bottom: 14px; }
+.cp-cushion { position: absolute; left: 26px; right: 18px; bottom: 2px; height: 54px; border-radius: 50%; background: radial-gradient(ellipse at 50% 30%, #ffdbe3 0%, #f6a9bd 62%, #e28aa3 100%); box-shadow: 0 5px 8px rgba(120, 60, 80, .22), inset 0 -5px 0 rgba(200, 90, 120, .25); }
+.cp-cushion::before { content: ''; position: absolute; inset: 5px 10px; border-radius: 50%; border: 2px dashed rgba(255, 255, 255, .7); }
+.cp-cushion i { position: absolute; left: 50%; top: 42%; width: 8px; height: 8px; translate: -50% -50%; border-radius: 50%; background: #e07f99; box-shadow: -60px 6px 0 -1px #e07f99, 60px 6px 0 -1px #e07f99; }
+.cp-tag { position: absolute; left: 10px; top: 96px; display: flex; align-items: center; gap: 4px; background: #fffaf2; border: 2px solid #f3a8bd; border-radius: 14px; padding: 3px 9px 3px 5px; box-shadow: 0 2px 6px rgba(0, 0, 0, .14); flex-wrap: wrap; width: 92px; rotate: -4deg; }
+.cp-tag .cp-time { color: #8a4a5e; font: 700 17px/1 ui-monospace, Menlo, Consolas, monospace; }
+.cp-tag .cp-bar { width: 100%; height: 3px; background: #f9dbe4; }
+.cp-tag .cp-bar s { background: #ef7c9d; }
+.cp-flower { position: relative; width: 20px; height: 20px; flex: none; animation: cpSpin 9s linear infinite; }
+.cp-flower i { position: absolute; left: 6px; top: 0; width: 8px; height: 10px; border-radius: 50% 50% 45% 45%; background: #f8a5bd; transform-origin: 4px 10px; }
+.cp-flower i:nth-child(2) { rotate: 72deg; } .cp-flower i:nth-child(3) { rotate: 144deg; } .cp-flower i:nth-child(4) { rotate: 216deg; } .cp-flower i:nth-child(5) { rotate: 288deg; }
+.cp-flower em { position: absolute; left: 7px; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: #ffd66b; }
+@keyframes cpSpin { to { rotate: 360deg; } }
+.cat-pomo[data-scene="cushion"] .rest .cp-tag { border-color: #a8d49a; }
+/* 番茄钟结束站起来时头会盖住花牌：结束这段花牌往上挪（她 2026-12-04） */
+.cp-tag { transition: top .5s ease; }
+.cat-pomo[data-scene="cushion"] .woke .cp-tag { top: 44px; }
+/* 再保险：花牌永远画在猫上面（2026-12-15 复查：窗口放大/站起那几帧也不会被头盖住） */
+.cat-pomo[data-scene="cushion"] .cp-tag { z-index: 7; }
+
+/* ── 计时屏页面 ── */
+.cg { position: fixed; inset: 0; display: flex; flex-direction: column; background: #2a2330; color: #5a4632; font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif; overflow: hidden; user-select: none; }
+.cg-stage-box { flex: 1; min-height: 0; display: grid; place-items: center; }
+.cg-stage { position: relative; aspect-ratio: 16 / 9; width: min(100vw, calc((100vh - 64px) * 16 / 9)); overflow: hidden; container-type: inline-size; }
+.cg-scene, .cg-front { position: absolute; inset: 0; }
+.cg-scene > *, .cg-front > * { position: absolute; }
+.cg-front { pointer-events: none; z-index: 4; }
+.cg-cat { position: absolute; left: 52cqw; bottom: 12cqw; width: 36cqw; height: 27.6cqw; background: no-repeat 0 0 / 800% 100%; transform-origin: 50% 100%; z-index: 3; cursor: pointer; }
+.cg-say { position: absolute; left: 55cqw; top: 19cqw; z-index: 7; background: #fffdf7; color: #4a4036; border-radius: 1.2cqw; padding: .5cqw 1.3cqw; font-size: 1.8cqw; box-shadow: 0 .3cqw .8cqw rgba(0, 0, 0, .18); white-space: nowrap; }
+.cg-say:empty { display: none; }
+.cg-fish { position: absolute; left: 2cqw; top: 2cqw; z-index: 9; cursor: pointer; border: .2cqw solid #e9c37a; background: #fff8e6; color: #7a5520; border-radius: 2cqw; padding: .3cqw 1.2cqw; font-size: 1.7cqw; box-shadow: 0 .2cqw .6cqw rgba(0, 0, 0, .15); }
+.cg-fish[hidden] { display: none; }
+.cg-bar { flex: none; height: 64px; display: flex; align-items: center; gap: 22px; padding: 0 24px; background: #fff8ee; font-size: 16px; }
+.cg-stats { display: flex; gap: 18px; flex: none; }
+.cg-stats b { font-size: 20px; color: #b0603f; }
+.cg-stats small { opacity: .6; font-size: 12px; }
+.cg-task { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .8; }
+.cg-btns button { border: 1.5px solid #d7c3a8; background: #fff; border-radius: 12px; padding: 8px 18px; font: inherit; font-size: 16px; color: inherit; cursor: pointer; }
+.cg-btns button.primary { background: #e67e5b; border-color: transparent; color: #fff; font-weight: 700; }
+.cg-prep { position: fixed; inset: 0 0 64px 0; display: grid; place-items: center; background: rgba(40, 26, 36, .32); z-index: 20; }
+.cg-prep[hidden] { display: none; }
+.cg-close { z-index: 30; }
+
+/* 桃桃：暖色书桌 + 银色小笔记本 */
+.cg-wall { inset: 0; background: radial-gradient(circle at 86% 30%, rgba(255, 226, 160, .55), transparent 28cqw), linear-gradient(#f9e4c8, #f2cda4 72%); }
+.cg-window { left: 6cqw; top: 3.5cqw; width: 22cqw; height: 17cqw; border: .8cqw solid #fff6ea; border-radius: .6cqw; background: linear-gradient(#ffdcae, #ffbe8d 55%, #f7a6a2); box-shadow: 0 .4cqw 1cqw rgba(140, 80, 40, .18); overflow: hidden; }
+.cg-window i { position: absolute; background: #fff6ea; }
+.cg-window i:nth-child(1) { left: 50%; top: 0; bottom: 0; width: .6cqw; translate: -50% 0; }
+.cg-window i:nth-child(2) { top: 50%; left: 0; right: 0; height: .6cqw; translate: 0 -50%; }
+.cg-window b { position: absolute; left: 62%; top: 58%; width: 4.2cqw; height: 4.2cqw; border-radius: 50%; background: #fff0b8; box-shadow: 0 0 2cqw #ffe7a0; }
+.cg-frame { left: 34cqw; top: 5cqw; width: 8cqw; height: 9.5cqw; border: .6cqw solid #c98d5a; background: #fff4ea; box-shadow: 0 .3cqw .6cqw rgba(0, 0, 0, .12); }
+.cg-frame i { position: absolute; inset: 1.4cqw; border-radius: 50%; background: radial-gradient(circle, #ffd66b 0 18%, #f6a3ba 20% 60%, transparent 62%); }
+.cg-glow { right: 0; top: 10cqw; width: 30cqw; height: 34cqw; background: radial-gradient(ellipse at 70% 20%, rgba(255, 220, 150, .5), transparent 70%); }
+.cg-desk { left: 0; right: 0; bottom: 0; height: 17cqw; background: repeating-linear-gradient(90deg, #c98d5a 0 7cqw, #c38754 7cqw 7.25cqw), #c98d5a; box-shadow: inset 0 .7cqw 0 #dca876, 0 -.3cqw .8cqw rgba(120, 70, 30, .2); }
+.cg-desk i { position: absolute; left: 0; right: 0; bottom: 0; height: 3.4cqw; background: #a8693d; }
+.cg-lamp { right: 3cqw; bottom: 16cqw; width: 12cqw; height: 22cqw; }
+.cg-lamp i { position: absolute; left: 3cqw; bottom: 0; width: 7cqw; height: 1.4cqw; border-radius: 50%; background: #5d6b7a; }
+.cg-lamp b { position: absolute; left: 6.1cqw; bottom: .8cqw; width: .7cqw; height: 15cqw; background: #6d7b8a; rotate: -14deg; transform-origin: 50% 100%; border-radius: .4cqw; }
+.cg-lamp s { position: absolute; left: .5cqw; top: 1cqw; width: 8cqw; height: 4.6cqw; background: linear-gradient(#7d8d9e, #5d6b7a); border-radius: 4cqw 4cqw .6cqw .6cqw; rotate: -18deg; text-decoration: none; box-shadow: 0 2.6cqw 3cqw -1cqw rgba(255, 230, 160, .9); }
+.cg-plant { left: 3cqw; bottom: 15.5cqw; width: 7cqw; height: 11cqw; }
+.cg-plant b { position: absolute; left: 1cqw; bottom: 0; width: 5cqw; height: 4.4cqw; background: linear-gradient(#e08e63, #c66f47); border-radius: .3cqw .3cqw 1.2cqw 1.2cqw; }
+.cg-plant i { position: absolute; left: 2.6cqw; bottom: 3.6cqw; width: 2.2cqw; height: 5.6cqw; border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; background: #78b15f; transform-origin: 50% 100%; }
+.cg-plant i:nth-child(1) { rotate: -32deg; } .cg-plant i:nth-child(2) { rotate: 4deg; height: 6.6cqw; background: #6aa353; } .cg-plant i:nth-child(3) { rotate: 36deg; }
+.cg-mug { left: 11.2cqw; bottom: 15.6cqw; width: 3.6cqw; height: 4.2cqw; background: #fdf7ee; border-radius: .3cqw .3cqw 1cqw 1cqw; box-shadow: inset -.5cqw 0 0 #efe3d1; }
+.cg-mug i { position: absolute; right: -1.4cqw; top: .9cqw; width: 1.6cqw; height: 2cqw; border: .5cqw solid #fdf7ee; border-left: 0; border-radius: 0 1cqw 1cqw 0; }
+.cg-mug::before { content: '♨'; position: absolute; left: .7cqw; top: -2.8cqw; font-size: 2cqw; color: rgba(255, 255, 255, .85); animation: cgSteam 3s ease-in-out infinite; }
+@keyframes cgSteam { 50% { translate: 0 -.6cqw; opacity: .5; } }
+.cg-laptop { left: 16cqw; bottom: 13.2cqw; width: 40cqw; z-index: 2; }
+.cg-lid { width: 35cqw; height: 22cqw; margin: 0 auto; padding: 1cqw; background: linear-gradient(#eef0f3, #c9ced6); border-radius: 1.2cqw 1.2cqw .3cqw .3cqw; box-shadow: 0 .4cqw 1.2cqw rgba(60, 40, 30, .25); transform-origin: 50% 100%; transition: rotate .25s; }
+.cg-nudge .cg-lid { rotate: -3deg; }
+.cg-scr { width: 100%; height: 100%; border-radius: .5cqw; background: linear-gradient(160deg, #3a4251, #1f2530); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1cqw; }
+.cg-scr .cg-time { color: #fbf4e6; font: 700 8.6cqw/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .2cqw; }
+.cg-scr .cg-lbl { color: #f6c6d4; font-style: normal; font-size: 1.7cqw; }
+.cg-bar2 { display: block; width: 70%; height: .7cqw; background: rgba(255, 255, 255, .16); border-radius: .4cqw; overflow: hidden; }
+.cg-bar2 s { display: block; height: 100%; width: 0; background: #f4a9c0; text-decoration: none; transition: width .8s linear; }
+.cg[data-phase="break"] .cg-bar2 s { background: #9fd68a; }
+.cg-kb { height: 2.2cqw; background: linear-gradient(#e6e9ee, #aeb4be); border-radius: .2cqw .2cqw 1.6cqw 1.6cqw; position: relative; }
+.cg-kb i { position: absolute; left: 50%; top: 0; width: 6cqw; height: .7cqw; translate: -50% 0; background: #c3c8d0; border-radius: 0 0 .6cqw .6cqw; }
+.cg-petals { left: 52cqw; bottom: 12cqw; width: 36cqw; height: 27.6cqw; z-index: 4; }
+.cg-petals i, .cg-fall i { position: absolute; width: 1.15cqw; height: .85cqw; border-radius: 70% 10% 70% 10%; background: hsl(var(--h, 340) 80% 85%); box-shadow: inset -.1cqw -.1cqw 0 hsl(var(--h, 340) 60% 72%); }
+.cg-petals.fly i { animation: cgPetalFly 1.4s ease-out forwards; }
+.cg-petals.fly i:nth-child(odd) { --dx: -8cqw; }
+@keyframes cgPetalFly { to { translate: var(--dx, 9cqw) -12cqw; rotate: 300deg; opacity: 0; } }
+.cg-fall { left: 46cqw; width: 46cqw; top: 0; bottom: 14cqw; }
+.cg-fall[hidden] { display: none; }
+.cg-fall i { top: -2%; animation: cgFall 9s linear infinite; }
+@keyframes cgFall { 0% { top: -2%; translate: 0; opacity: 0; rotate: 0deg; } 8% { opacity: 1; } 35% { translate: -2.4cqw; } 65% { translate: 1.6cqw; } 100% { top: 86%; translate: 0; opacity: .85; rotate: 260deg; } }
+
+/* 咪酱：垫子 + 大梦泡泡 + 云朵上的倒计时 */
+.cg[data-scene="dream"] .cg-cat { left: 33cqw; bottom: 2cqw; width: 34cqw; height: 26cqw; }
+.cg[data-scene="dream"] .cg-say { left: 66cqw; top: 36cqw; }
+.cg-wall.dream { background: radial-gradient(circle at 12% 18%, #fff8 0 .15cqw, transparent .25cqw) 0 0 / 9cqw 7cqw, radial-gradient(circle at 60% 70%, #fff6 0 .12cqw, transparent .22cqw) 0 0 / 13cqw 9cqw, linear-gradient(#352f5a, #6a5a8e 58%, #c99bb2); }
+.cg-moon { right: 7cqw; top: 4cqw; width: 5cqw; height: 5cqw; border-radius: 50%; background: #fff3c4; box-shadow: 0 0 3cqw rgba(255, 240, 190, .7); }
+.cg-floor { left: 0; right: 0; bottom: 0; height: 11cqw; background: linear-gradient(#b98d6d, #9a6f53); box-shadow: inset 0 .5cqw 0 #c99c7b; }
+.cg-cushion { left: 30cqw; bottom: 1cqw; width: 40cqw; height: 9cqw; border-radius: 50%; background: radial-gradient(ellipse at 50% 32%, #ffd6df, #f29bb2 66%, #d97a95); box-shadow: 0 1cqw 1.4cqw rgba(60, 30, 40, .3), inset 0 -.7cqw 0 rgba(190, 80, 110, .3); }
+.cg-cushion::before { content: ''; position: absolute; inset: .8cqw 1.6cqw; border-radius: 50%; border: .25cqw dashed rgba(255, 255, 255, .7); }
+.cg-bubble { left: 18cqw; top: 1.2cqw; width: 64cqw; height: 23.5cqw; border-radius: 50%; overflow: hidden; border: .5cqw solid #fffdf7; box-shadow: 0 .4cqw 1.8cqw rgba(0, 0, 0, .25); transition: transform .5s, opacity .5s; z-index: 1; }
+.cg-bubble.pop { transform: scale(1.22); opacity: 0; }
+.cg-bubble[hidden], .cg-dots[hidden], .cg-cloud[hidden] { display: none; }
+.cg-bubble > * { position: absolute; }
+.cg-sky { inset: 0; background: linear-gradient(#bfe3ff, #eaf7ff 70%); }
+.cg-sun { right: 14%; top: 12%; width: 3.6cqw; height: 3.6cqw; border-radius: 50%; background: #ffe27a; box-shadow: 0 0 1.6cqw #ffe9a0; }
+.cg-hill { border-radius: 50%; }
+.cg-hill.h1 { left: -12%; width: 70%; bottom: -36%; height: 78%; background: #a5d784; }
+.cg-hill.h2 { left: 32%; width: 82%; bottom: -44%; height: 84%; background: #7fbf62; }
+.cg-flowers { inset: 0; }
+.cg-flowers i { position: absolute; width: .9cqw; height: .9cqw; border-radius: 50%; background: hsl(var(--h, 340) 85% 80%); box-shadow: 0 0 0 .2cqw #fff8; }
+.cg-birds { inset: 0; }
+.cg-birds i { position: absolute; width: 3.2cqw; height: 1.6cqw; translate: -50% -50%; }
+.cg-birds svg { width: 100%; height: 100%; display: block; }
+.cg-runner { bottom: 16%; width: 13cqw; height: 10cqw; translate: -50% 0; background: no-repeat 0 0 / 400% 100%; }
+.cg-dots { inset: 0; z-index: 1; }
+.cg-dots i { position: absolute; border-radius: 50%; background: #fffdf7; box-shadow: 0 .2cqw .6cqw rgba(0, 0, 0, .18); }
+.cg-dots i:nth-child(1) { left: 60.5cqw; top: 35.5cqw; width: 1.4cqw; height: 1.4cqw; }
+.cg-dots i:nth-child(2) { left: 64cqw; top: 31.5cqw; width: 2cqw; height: 2cqw; }
+.cg-dots i:nth-child(3) { left: 67.5cqw; top: 26.5cqw; width: 2.8cqw; height: 2.8cqw; }
+.cg-cloud { left: 50cqw; top: 25.4cqw; translate: -50% 0; width: 26cqw; height: 8cqw; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.cg-cloud::before { content: ''; position: absolute; inset: 0; border-radius: 4.4cqw; background: #fffdf7; box-shadow: 0 .5cqw 1.2cqw rgba(40, 20, 60, .25); }
+.cg-cloud i { position: absolute; border-radius: 50%; background: #fffdf7; }
+.cg-cloud i:nth-child(1) { left: 3cqw; top: -2.6cqw; width: 7cqw; height: 7cqw; }
+.cg-cloud i:nth-child(2) { left: 9cqw; top: -3.8cqw; width: 9cqw; height: 9cqw; }
+.cg-cloud i:nth-child(3) { left: 17cqw; top: -2cqw; width: 6cqw; height: 6cqw; }
+.cg-cloud .cg-time { position: relative; color: #7a5a3a; font: 700 5cqw/1 ui-monospace, Menlo, Consolas, monospace; }
+.cg-cloud .cg-lbl { position: relative; color: #a07a9a; font-style: normal; font-size: 1.3cqw; margin-bottom: .2cqw; }
+.cg[data-phase="break"] .cg-cloud .cg-time { color: #5d9a4a; }
+.cg-burst i { position: absolute; left: 50cqw; top: 12.5cqw; width: 1.6cqw; height: 1.6cqw; border-radius: 50%; background: #fffdf7; opacity: 0; box-shadow: 0 0 .6cqw #fff; }
+.cg-burst.on i { animation: cgBurst 1.1s ease-out forwards; }
+@keyframes cgBurst { 0% { opacity: 1; transform: rotate(var(--a)) translateX(4cqw); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(30cqw) scale(.4); } }
+
+/* 写实猫在帧里占得小：页面上放大一点，桃桃·真猫往左挪到贴着电脑；咪酱·真猫头在左边，梦泡泡的小圆点也挪到左边 */
+.cg[data-char="bcr"] .cg-cat, .cg[data-char="bcr"] .cg-petals { left: 45.5cqw; width: 40cqw; height: 30.7cqw; bottom: 11.4cqw; }
+.cg[data-char="mjr"] .cg-cat { left: 27cqw; width: 46cqw; height: 35.3cqw; bottom: .6cqw; }
+.cg[data-char="mjr"] .cg-say { left: 58cqw; top: 38cqw; }
+.cg[data-char="mjr"] .cg-dots i:nth-child(1) { left: 37.5cqw; top: 37cqw; }
+.cg[data-char="mjr"] .cg-dots i:nth-child(2) { left: 34.5cqw; top: 33cqw; }
+.cg[data-char="mjr"] .cg-dots i:nth-child(3) { left: 30.5cqw; top: 27.5cqw; }
+/* 泡泡破了以后，云朵（倒计时）飘到上面去，不被醒来坐起的猫挡住 */
+.cg-cloud { transition: top .9s ease; }
+.cg[data-scene="dream"][data-phase="end"] .cg-cloud, .cg[data-scene="dream"][data-phase="break"] .cg-cloud { top: 9cqw; }

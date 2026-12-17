@@ -1,0 +1,10 @@
+/* 红色扇形倒计时（src/rhythm/sector.ts） */
+.sector-timer { display: block; flex: none; }
+/* 计时屏（预设样式）：扇形盖住原来的圆环，时间放在表盘下沿的小牌子上 */
+.ts-ring { position: relative; }
+.ts-sector { position: absolute; inset: 0; pointer-events: none; }
+.ts-sector:empty { display: none; }
+.ts-ring.sector { background: none; box-shadow: 0 2vh 6vh rgba(60, 40, 30, 0.18); }
+.ts-ring.sector .ts-ring-in { background: transparent; justify-content: flex-end; position: relative; z-index: 1; }
+.ts-ring.sector .ts-label, .ts-ring.sector .ts-sub { display: none; }
+.ts-ring.sector .ts-big { font-size: min(7vh, 5vw); background: rgba(255, 253, 248, 0.92); color: #3a3430; padding: 0.4vh 2vh; border-radius: 2vh; margin-bottom: -1vh; box-shadow: 0 0.6vh 1.6vh rgba(0, 0, 0, 0.12); }
